@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Filter Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="/favicon.png" type="image/png">
+</head>
+<body>
+
+    <div class="app-layout">
+
+        <button id="showHistoryBtn" class="show-history-btn hidden" title="Show History Panel">
+            <span>☰</span>
+        </button>
+
+        <aside class="sidebar-panel" id="historySidebar">
+                <div class="history-header">
+                    <h2>Verification History</h2>
+                    <button id="historyToggleBtn" class="history-toggle-btn" title="Toggle History Panel">
+                        <span class="toggle-icon">←</span>
+                    </button>
+                </div>
+                <div id="historyContent" class="history-content">
+                    <p class="history-empty">No verification history yet.</p>
+                </div>
+            </aside>
+
+        <main>
+            <div class="tab-navigation">
+                <button class="tab-btn active" data-tab="input">
+                    <span class="tab-icon">📥</span>
+                    <span>Input</span>
+                </button>
+                <button class="tab-btn" data-tab="results">
+                    <span class="tab-icon">📊</span>
+                    <span>Results</span>
+                </button>
+            </div>
+
+            <div class="tab-content active" id="tab-input">
+                <div class="main-content-grid">
+                    
+                    <section class="panel upload-panel">
+                        <div class="panel-header">
+                            <div class="panel-icon">📥</div>
+                            <div class="panel-title-section">
+                                <h1>Video Analysis Tool</h1>
+                                <p class="panel-description">Upload videos or provide YouTube URLs for automated content verification and analysis</p>
+                            </div>
+                        </div>
+
+                        <form id="verifyForm" class="input-form">
+                            
+                            <div class="input-section">
+                                <div class="input-group">
+                                    <div class="input-header">
+                                        <div class="input-icon">📁</div>
+                                        <label class="input-label">Upload Video Files</label>
+                                        <span class="input-badge">Max: 50 files</span>
+                                    </div>
+                                    <div class="file-input-wrapper">
+                                        <input id="videoFile" type="file" name="video" accept="video/*" multiple>
+                                        <div class="file-input-area">
+                                            <div class="file-input-icon">📤</div>
+                                            <div class="file-input-text">
+                                                <span class="file-input-primary">Click to upload or drag and drop</span>
+                                                <span class="file-input-secondary">MP4, AVI, MOV, MKV up to 1GB each</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="input-divider">
+                                    <span class="divider-line"></span>
+                                    <span class="divider-text">OR</span>
+                                    <span class="divider-line"></span>
+                                </div>
+
+                                <div class="input-group">
+                                    <div class="input-header">
+                                        <div class="input-icon">🔗</div>
+                                        <label class="input-label">YouTube URLs</label>
+                                        <span class="input-badge">Max: 100 URLs</span>
+                                    </div>
+                                    <textarea id="videoUrl" name="url" rows="6" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..." class="url-textarea"></textarea>
+                                    <div class="input-help">Enter one YouTube URL per line</div>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="input-header">
+                                    <div class="input-icon">🧠</div>
+                                    <label for="modelSelect" class="input-label">Select AI Model</label>
+                                </div>
+                                <select id="modelSelect" name="model" class="model-select">
+                                    <option value="gemini-2.5-pro" selected>Gemini 2.5 Pro (Latest)</option>
+                                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (Recommended)</option>
+                                </select>
+                                <div class="input-help">Select your preferred high-quality model for video analysis.</div>
+                            </div>
+
+
+                            <div class="form-actions">
+                                <button id="submitBtn" type="submit" class="btn primary btn-large">
+                                    <span class="btn-icon">🚀</span>
+                                    <span>Start Analysis</span>
+                                </button>
+                                
+                                <button id="testBtn" type="button" class="btn btn-secondary" style="margin-top: -10px; background-color: var(--warn); color: #0a0e1a;">
+                                    <span class="btn-icon">🔬</span>
+                                    <span>Test Storyline Filter (First Video)</span>
+                                </button>
+                                <div class="form-note">
+                                    <span class="note-icon">ℹ️</span>
+                                    <span>Analysis time varies by video length and batch size.</span>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="panel player-panel" id="player-panel">
+                        <div class="panel-header">
+                            <div class="panel-icon">🎬</div>
+                            <div class="panel-title-section">
+                                <h2>Preview Player</h2>
+                                <p class="panel-description">Preview your selected video content</p>
+                            </div>
+                        </div>
+
+                        <div class="player-wrap">
+                            <video id="player" class="player" controls playsinline style="display: none;"></video>
+                            <iframe
+                                id="ytFrame"
+                                class="player"
+                                src=""
+                                title="Video player"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen
+                                style="display: none;"
+                            ></iframe>
+                            <div class="player-placeholder">
+                                <div class="player-placeholder-icon">🎥</div>
+                                <p class="placeholder-title">No video selected</p>
+                                <span class="placeholder-subtitle">Upload a file or enter a YouTube URL to preview</span>
+                                <div class="placeholder-hint">
+                                    <span class="hint-icon">💡</span>
+                                    <span>Supported formats: MP4, AVI, MOV, MKV</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-results">
+                <section class="panel">
+                    <div class="panel-header">
+                        <div class="panel-icon">📊</div>
+                        <div class="panel-title-section">
+                            <h1>Analysis Results</h1>
+                            <p class="panel-description">Review your batch processing results and detailed verification outcomes</p>
+                        </div>
+                    </div>
+
+                    <div class="results-overview">
+                        <div class="results-stats-grid">
+                            <div class="result-stat-card">
+                                <div class="stat-icon-large">✅</div>
+                                <div class="stat-content-large">
+                                    <div class="stat-number" id="total-approved-count">0</div>
+                                    <div class="stat-label-large">Approved Videos</div>
+                                    <div class="stat-description">Passed all verification steps</div>
+                                </div>
+                            </div>
+
+                            <div class="result-stat-card">
+                                <div class="stat-icon-large">❌</div>
+                                <div class="stat-content-large">
+                                    <div class="stat-number" id="total-rejected-count">0</div>
+                                    <div class="stat-label-large">Rejected Videos</div>
+                                    <div class="stat-description">Failed verification criteria</div>
+                                </div>
+                            </div>
+
+                            <div class="result-stat-card">
+                                <div class="stat-icon-large">🎯</div>
+                                <div class="stat-content-large">
+                                    <div class="stat-number" id="total-clips-found">0</div>
+                                    <div class="stat-label-large">Clips Found</div>
+                                    <div class="stat-description">Required footage identified</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="results-content">
+                        <div class="results-column">
+                            <div class="results-section-card">
+                                <div class="section-header">
+                                    <div class="section-icon">🎉</div>
+                                    <h3>Approved Videos</h3>
+                                    <div class="section-badge approved" id="approved-badge">0</div>
+                                </div>
+
+                                <div class="results-list-container">
+                                    <ul id="approvedList" class="results-list"></ul>
+                                    <div class="empty-state" id="noApproved">
+                                        <div class="empty-icon">🎬</div>
+                                        <h4>No Approved Videos</h4>
+                                        <p>Videos that pass verification will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="results-column">
+                            <div class="results-section-card">
+                                <div class="section-header">
+                                    <div class="section-icon">⚠️</div>
+                                    <h3>Rejected Videos</h3>
+                                    <div class="section-badge rejected" id="rejected-badge">0</div>
+                                </div>
+
+                                <div class="results-list-container">
+                                    <ul id="rejectedList" class="results-list"></ul>
+                                    <div class="empty-state" id="noRejected">
+                                        <div class="empty-icon">🚫</div>
+                                        <h4>No Rejected Videos</h4>
+                                        <p>Videos that fail verification will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Legacy single video results (hidden by default) -->
+                    <div id="results-panel" class="legacy-results" style="display: none;">
+                        <div class="legacy-header">
+                            <h4>Single Video Analysis</h4>
+                            <p>Detailed verification results for individual video</p>
+                        </div>
+                        <ul id="verificationList" class="legacy-verification-list"></ul>
+                        <div id="finalVerificationStatus" class="legacy-status"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    
+    <div id="uploadModal" class="upload-modal hidden">
+        <div class="upload-modal-backdrop"></div>
+        <div class="upload-modal-content">
+            <h3>Processing Video…</h3>
+            <p id="uploadModalFilename">Preparing Upload…</p>
+            
+            <div class="upload-checkpoints">
+                <div class="checkpoint" id="uploadCheckpoint1">
+                    <div class="checkpoint-icon">1</div>
+                    <div class="checkpoint-label">Upload</div>
+                </div>
+                <div class="checkpoint-line"></div>
+                <div class="checkpoint" id="uploadCheckpoint2">
+                    <div class="checkpoint-icon">2</div>
+                    <div class="checkpoint-label">Process</div>
+                </div>
+                <div class="checkpoint-line"></div>
+                <div class="checkpoint" id="uploadCheckpoint3">
+                    <div class="checkpoint-icon">3</div>
+                    <div class="checkpoint-label">Analyze</div>
+                </div>
+            </div>
+            
+            <div class="upload-bar-wrapper">
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="uploadModalBar" style="width: 0%;"></div>
+                </div>
+            </div>
+            <div class="upload-modal-stats">
+                <span id="uploadModalPercent">0%</span>
+                <span id="uploadModalCounts">0 MB / 0 MB</span>
+                <span id="uploadModalRemaining">Remaining: 0 MB</span>
+                <span id="uploadModalSpeed">Speed: 0 MB/s</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="batchProgressModal" class="upload-modal hidden">
+        <div class="upload-modal-backdrop"></div>
+        <div class="upload-modal-content">
+            <h3 id="batchModalTitle">Processing Batch…</h3>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="batchModalBar" style="width: 0%;"></div>
+            </div>
+            
+            <div class="batch-status-details">
+                <span id="batchModalPercent">0%</span>
+                <span id="batchModalCount">Waiting...</span>
+            </div>
+            
+            <div class="batch-status-log">
+                <span id="batchModalCurrentFile">Initializing...</span>
+                <span id="batchModalStatus">Please wait...</span>
+            </div>
+
+            <div class="mini-checkpoints">
+                <div class="mini-checkpoint" id="batchTriageStep">
+                    <div class="mini-checkpoint-icon">1</div>
+                    <div class="mini-checkpoint-label">Triage</div>
+                </div>
+                <div class="mini-checkpoint-line"></div>
+                <div class="mini-checkpoint" id="batchAnalyzeStep">
+                    <div class="mini-checkpoint-icon">2</div>
+                    <div class="mini-checkpoint-label">Analyze Video</div>
+                </div>
+                <div class="mini-checkpoint-line"></div>
+                <div class="mini-checkpoint" id="batchLinksStep">
+                    <div class="mini-checkpoint-icon">3</div>
+                    <div class="mini-checkpoint-label">Wrap Up</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="detailsModal" class="details-modal hidden">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Video Details</h3>
+                <button id="modalCloseBtn" class="modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-video-wrap">
+                    <div id="modalVideoPlayer">
+                    </div>
+                </div>
+                <div class="modal-details">
+                    <h4><span id="modalClassification"></span></h4>
+                    <div classs="modal-storyline">
+                        <strong>Storyline:</strong>
+                        <p id="modalStoryline"></p>
+                    </div>
+                    <div classs="modal-reason">
+                        <strong>Reason:</strong>
+                        <p id="modalReason"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="testResultModal" class="details-modal hidden">
+        <div class="modal-backdrop" id="testModalBackdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="testModalTitle">🔬 Storyline Filter Test Result</h3>
+                <button id="testModalCloseBtn" class="modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body" style="display: block; max-height: 70vh; overflow-y: auto;">
+                <p>This is the raw JSON output from the AI's "brain" (Step 1). This is the data used to make the REJECT or PROCEED decision.</p>
+                <pre id="testResultJson" style="background: #000; padding: 16px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); white-space: pre-wrap; word-wrap: break-word;"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+
