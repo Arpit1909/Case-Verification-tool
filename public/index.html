@@ -19,9 +19,20 @@
                 <div class="history-header">
                     <h2>Verification History</h2>
                     <button id="historyToggleBtn" class="history-toggle-btn" title="Toggle History Panel">
-                        <span class="toggle-icon">←</span>
+                        <span class="toggle-icon">&lt;</span>
                     </button>
                 </div>
+                
+                <div class="history-tabs">
+                    <button class="history-tab-btn active" data-history-type="story">Storylines</button>
+                    <button class="history-tab-btn" data-history-type="full">Analysis</button>
+                </div>
+                
+                <div class="history-search-container">
+                    <input type="text" id="historySearchInput" class="history-search-input" placeholder="Search history...">
+                    <span class="history-search-icon">🔍</span>
+                </div>
+                
                 <div id="historyContent" class="history-content">
                     <p class="history-empty">No verification history yet.</p>
                 </div>
@@ -30,12 +41,13 @@
         <main>
             <div class="tab-navigation">
                 <button class="tab-btn active" data-tab="input">
-                    <span class="tab-icon">📥</span>
                     <span>Input</span>
                 </button>
+                <button class="tab-btn" data-tab="triage">
+                    <span>Review Stories</span>
+                </button>
                 <button class="tab-btn" data-tab="results">
-                    <span class="tab-icon">📊</span>
-                    <span>Results</span>
+                    <span>Final Analysis</span>
                 </button>
             </div>
 
@@ -44,9 +56,8 @@
                     
                     <section class="panel upload-panel">
                         <div class="panel-header">
-                            <div class="panel-icon">📥</div>
                             <div class="panel-title-section">
-                                <h1>Video Analysis Tool</h1>
+                                <h1>Video Filter Tool</h1>
                                 <p class="panel-description">Upload videos or provide YouTube URLs for automated content verification and analysis</p>
                             </div>
                         </div>
@@ -54,66 +65,80 @@
                         <form id="verifyForm" class="input-form">
                             
                             <div class="input-section">
-                                <div class="input-group">
-                                    <div class="input-header">
-                                        <div class="input-icon">📁</div>
-                                        <label class="input-label">Upload Video Files</label>
-                                        <span class="input-badge">Max: 50 files</span>
-                                    </div>
-                                    <div class="file-input-wrapper">
-                                        <input id="videoFile" type="file" name="video" accept="video/*" multiple>
-                                        <div class="file-input-area">
-                                            <div class="file-input-icon">📤</div>
-                                            <div class="file-input-text">
-                                                <span class="file-input-primary">Click to upload or drag and drop</span>
-                                                <span class="file-input-secondary">MP4, AVI, MOV, MKV up to 1GB each</span>
+                                <div class="upload-options">
+                                    <button type="button" id="uploadVideoBtn" class="btn upload-option-btn">
+                                        <span>Upload Video</span>
+                                        <span class="upload-option-badge">Max: 50 files</span>
+                                    </button>
+                                    <button type="button" id="uploadUrlBtn" class="btn upload-option-btn">
+                                        <span>Upload URL</span>
+                                        <span class="upload-option-badge">Max: 100 URLs</span>
+                                    </button>
+                                    <button type="button" id="uploadCsvBtn" class="btn upload-option-btn" style="background: linear-gradient(135deg, rgba(74, 222, 128, 0.12) 0%, rgba(59, 130, 246, 0.1) 100%);">
+                                        <span>Upload CSV</span>
+                                        <span class="upload-option-badge">Batch Processor</span>
+                                    </button>
+                                </div>
+
+                                <!-- File Upload Section (Hidden by default) -->
+                                <div id="fileUploadSection" class="upload-section hidden">
+                                    <div class="input-group">
+                                        <div class="input-header">
+                                            <label class="input-label">Upload Video Files</label>
+                                            <button type="button" class="btn-close-section" data-section="file">✕</button>
+                                        </div>
+                                        <div class="file-input-wrapper">
+                                            <input id="videoFile" type="file" name="video" accept="video/*" multiple>
+                                            <div class="file-input-area">
+                                                <div class="file-input-text">
+                                                    <span class="file-input-primary">Click to upload or drag and drop</span>
+                                                    <span class="file-input-secondary">MP4, AVI, MOV, MKV up to 1GB each</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="input-divider">
-                                    <span class="divider-line"></span>
-                                    <span class="divider-text">OR</span>
-                                    <span class="divider-line"></span>
-                                </div>
-
-                                <div class="input-group">
-                                    <div class="input-header">
-                                        <div class="input-icon">🔗</div>
-                                        <label class="input-label">YouTube URLs</label>
-                                        <span class="input-badge">Max: 100 URLs</span>
+                                <!-- URL Input Section (Hidden by default) -->
+                                <div id="urlUploadSection" class="upload-section hidden">
+                                    <div class="input-group">
+                                        <div class="input-header">
+                                            <label class="input-label">YouTube URLs</label>
+                                            <button type="button" class="btn-close-section" data-section="url">✕</button>
+                                        </div>
+                                        <textarea id="videoUrl" name="url" rows="6" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..." class="url-textarea"></textarea>
+                                        <div class="input-help">Enter one YouTube URL per line</div>
                                     </div>
-                                    <textarea id="videoUrl" name="url" rows="6" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/..." class="url-textarea"></textarea>
-                                    <div class="input-help">Enter one YouTube URL per line</div>
+                                </div>
+
+                                <!-- CSV Input Section (Hidden by default) -->
+                                <div id="csvUploadSection" class="upload-section hidden">
+                                    <div class="input-group">
+                                        <div class="input-header">
+                                            <label class="input-label">Upload Batch CSV</label>
+                                            <button type="button" class="btn-close-section" data-section="csv">✕</button>
+                                        </div>
+                                        <div class="file-input-wrapper">
+                                            <input id="csvFile" type="file" name="csv" accept=".csv">
+                                            <div class="file-input-area">
+                                                <div class="file-input-text">
+                                                    <span class="file-input-primary">Click to upload .CSV file</span>
+                                                    <span class="file-input-secondary">Format: Case Name, YouTube Link</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="input-help">
+                                            <strong>Required Format:</strong> First column = Case Name, Second column = YouTube Link. No header row needed.
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="input-group">
-                                <div class="input-header">
-                                    <div class="input-icon">🧠</div>
-                                    <label for="modelSelect" class="input-label">Select AI Model</label>
-                                </div>
-                                <select id="modelSelect" name="model" class="model-select">
-                                    <option value="gemini-2.5-pro" selected>Gemini 2.5 Pro (Latest)</option>
-                                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (Recommended)</option>
-                                </select>
-                                <div class="input-help">Select your preferred high-quality model for video analysis.</div>
-                            </div>
-
 
                             <div class="form-actions">
                                 <button id="submitBtn" type="submit" class="btn primary btn-large">
-                                    <span class="btn-icon">🚀</span>
-                                    <span>Start Analysis</span>
-                                </button>
-                                
-                                <button id="testBtn" type="button" class="btn btn-secondary" style="margin-top: -10px; background-color: var(--warn); color: #0a0e1a;">
-                                    <span class="btn-icon">🔬</span>
-                                    <span>Test Storyline Filter (First Video)</span>
+                                    <span>Analyze Storylines</span>
                                 </button>
                                 <div class="form-note">
-                                    <span class="note-icon">ℹ️</span>
                                     <span>Analysis time varies by video length and batch size.</span>
                                 </div>
                             </div>
@@ -122,7 +147,6 @@
 
                     <section class="panel player-panel" id="player-panel">
                         <div class="panel-header">
-                            <div class="panel-icon">🎬</div>
                             <div class="panel-title-section">
                                 <h2>Preview Player</h2>
                                 <p class="panel-description">Preview your selected video content</p>
@@ -142,11 +166,9 @@
                                 style="display: none;"
                             ></iframe>
                             <div class="player-placeholder">
-                                <div class="player-placeholder-icon">🎥</div>
                                 <p class="placeholder-title">No video selected</p>
                                 <span class="placeholder-subtitle">Upload a file or enter a YouTube URL to preview</span>
                                 <div class="placeholder-hint">
-                                    <span class="hint-icon">💡</span>
                                     <span>Supported formats: MP4, AVI, MOV, MKV</span>
                                 </div>
                             </div>
@@ -156,10 +178,35 @@
                 </div>
             </div>
 
+            <div class="tab-content" id="tab-triage">
+                <section class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title-section">
+                            <h1>Storyline Triage</h1>
+                            <p class="panel-description">Select videos with interesting storylines to proceed to deep analysis.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="triage-controls">
+                        <button id="proceedBtn" class="btn primary" disabled>Proceed to Deep Analysis (0)</button>
+                        
+                        <button id="exportCsvBtn" class="btn btn-secondary" style="margin-left: 12px;">
+                            <span>📥 Export Report (.CSV)</span>
+                        </button>
+                    </div>
+
+                    <div id="triageList" class="triage-grid">
+                        <div class="empty-state">
+                            <h4>Waiting for Input</h4>
+                            <p>Upload videos in Step 1 to see storylines here.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
             <div class="tab-content" id="tab-results">
                 <section class="panel">
                     <div class="panel-header">
-                        <div class="panel-icon">📊</div>
                         <div class="panel-title-section">
                             <h1>Analysis Results</h1>
                             <p class="panel-description">Review your batch processing results and detailed verification outcomes</p>
@@ -169,7 +216,6 @@
                     <div class="results-overview">
                         <div class="results-stats-grid">
                             <div class="result-stat-card">
-                                <div class="stat-icon-large">✅</div>
                                 <div class="stat-content-large">
                                     <div class="stat-number" id="total-approved-count">0</div>
                                     <div class="stat-label-large">Approved Videos</div>
@@ -178,7 +224,6 @@
                             </div>
 
                             <div class="result-stat-card">
-                                <div class="stat-icon-large">❌</div>
                                 <div class="stat-content-large">
                                     <div class="stat-number" id="total-rejected-count">0</div>
                                     <div class="stat-label-large">Rejected Videos</div>
@@ -187,7 +232,6 @@
                             </div>
 
                             <div class="result-stat-card">
-                                <div class="stat-icon-large">🎯</div>
                                 <div class="stat-content-large">
                                     <div class="stat-number" id="total-clips-found">0</div>
                                     <div class="stat-label-large">Clips Found</div>
@@ -202,7 +246,6 @@
                         <div class="results-column">
                             <div class="results-section-card">
                                 <div class="section-header">
-                                    <div class="section-icon">🎉</div>
                                     <h3>Approved Videos</h3>
                                     <div class="section-badge approved" id="approved-badge">0</div>
                                 </div>
@@ -210,7 +253,6 @@
                                 <div class="results-list-container">
                                     <ul id="approvedList" class="results-list"></ul>
                                     <div class="empty-state" id="noApproved">
-                                        <div class="empty-icon">🎬</div>
                                         <h4>No Approved Videos</h4>
                                         <p>Videos that pass verification will appear here</p>
                                     </div>
@@ -221,7 +263,6 @@
                         <div class="results-column">
                             <div class="results-section-card">
                                 <div class="section-header">
-                                    <div class="section-icon">⚠️</div>
                                     <h3>Rejected Videos</h3>
                                     <div class="section-badge rejected" id="rejected-badge">0</div>
                                 </div>
@@ -229,7 +270,6 @@
                                 <div class="results-list-container">
                                     <ul id="rejectedList" class="results-list"></ul>
                                     <div class="empty-state" id="noRejected">
-                                        <div class="empty-icon">🚫</div>
                                         <h4>No Rejected Videos</h4>
                                         <p>Videos that fail verification will appear here</p>
                                     </div>
@@ -254,40 +294,113 @@
     </div>
     
     <div id="uploadModal" class="upload-modal hidden">
+
         <div class="upload-modal-backdrop"></div>
-        <div class="upload-modal-content">
-            <h3>Processing Video…</h3>
-            <p id="uploadModalFilename">Preparing Upload…</p>
+
+        <div class="upload-modal-content clean-loader">
+
             
-            <div class="upload-checkpoints">
-                <div class="checkpoint" id="uploadCheckpoint1">
-                    <div class="checkpoint-icon">1</div>
-                    <div class="checkpoint-label">Upload</div>
+
+            <div class="clean-header">
+
+                <div class="spinner-container">
+
+                    <svg class="spinner" viewBox="0 0 50 50">
+
+                        <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
+
+                    </svg>
+
                 </div>
-                <div class="checkpoint-line"></div>
-                <div class="checkpoint" id="uploadCheckpoint2">
-                    <div class="checkpoint-icon">2</div>
-                    <div class="checkpoint-label">Process</div>
+
+                <div class="header-info">
+
+                    <h3>Analysis in Progress</h3>
+
+                    <span class="sub-text" id="uploadModalFilename">Initializing...</span>
+
                 </div>
-                <div class="checkpoint-line"></div>
-                <div class="checkpoint" id="uploadCheckpoint3">
-                    <div class="checkpoint-icon">3</div>
-                    <div class="checkpoint-label">Analyze</div>
-                </div>
+
             </div>
-            
-            <div class="upload-bar-wrapper">
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="uploadModalBar" style="width: 0%;"></div>
+
+
+
+            <div class="clean-stepper">
+
+                <div class="c-step" id="uploadCheckpoint1">
+
+                    <div class="c-icon">1</div>
+
+                    <span class="c-label">Upload</span>
+
                 </div>
+
+                <div class="c-line"></div>
+
+                <div class="c-step" id="uploadCheckpoint2">
+
+                    <div class="c-icon">2</div>
+
+                    <span class="c-label">Process</span>
+
+                </div>
+
+                <div class="c-line"></div>
+
+                <div class="c-step" id="uploadCheckpoint3">
+
+                    <div class="c-icon">3</div>
+
+                    <span class="c-label">Analyze</span>
+
+                </div>
+
             </div>
-            <div class="upload-modal-stats">
-                <span id="uploadModalPercent">0%</span>
-                <span id="uploadModalCounts">0 MB / 0 MB</span>
-                <span id="uploadModalRemaining">Remaining: 0 MB</span>
-                <span id="uploadModalSpeed">Speed: 0 MB/s</span>
+
+
+
+            <div class="clean-progress-section">
+
+                <div class="progress-meta">
+
+                    <span class="meta-label">System Status</span>
+
+                    <span class="meta-value" id="uploadModalPercent">0%</span>
+
+                </div>
+
+                <div class="clean-progress-track">
+
+                    <div class="clean-progress-fill" id="uploadModalBar" style="width: 0%"></div>
+
+                </div>
+
             </div>
+
+
+
+            <div class="clean-log-window">
+
+                <div class="log-header">
+
+                    <span>LIVE ACTIVITY FEED</span>
+
+                    <span class="log-badge">ACTIVE</span>
+
+                </div>
+
+                <div class="log-body" id="uploadModalCounts">
+
+                    <div class="log-entry">System ready. Waiting for data stream...</div>
+
+                </div>
+
+            </div>
+
+
+
         </div>
+
     </div>
 
     <div id="batchProgressModal" class="upload-modal hidden">
@@ -365,6 +478,72 @@
             <div class="modal-body" style="display: block; max-height: 70vh; overflow-y: auto;">
                 <p>This is the raw JSON output from the AI's "brain" (Step 1). This is the data used to make the REJECT or PROCEED decision.</p>
                 <pre id="testResultJson" style="background: #000; padding: 16px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); white-space: pre-wrap; word-wrap: break-word;"></pre>
+            </div>
+        </div>
+    </div>
+
+    <div id="storylineModal" class="details-modal hidden">
+        <div class="modal-backdrop" id="storylineModalBackdrop"></div>
+        <div class="modal-content storyline-modal-wrapper">
+            <div class="modal-header storyline-modal-header">
+                <div class="storyline-header-content">
+                    <div>
+                        <h3 id="storylineModalTitle">Storyline Analysis</h3>
+                        <p class="storyline-header-subtitle" id="storylineModalVideoName">Video Name</p>
+                    </div>
+                </div>
+                <button id="storylineModalCloseBtn" class="modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body storyline-modal-body">
+                <div class="storyline-modal-content">
+                    <!-- Quick Info Cards -->
+                    <div class="storyline-info-grid">
+                        <div class="storyline-info-card">
+                            <div class="info-card-content">
+                                <div class="info-card-label">Case Name</div>
+                                <div class="info-card-value" id="storylineModalCaseName">-</div>
+                            </div>
+                        </div>
+                        <div class="storyline-info-card">
+                            <div class="info-card-content">
+                                <div class="info-card-label">Narrative Type</div>
+                                <div class="info-card-value" id="storylineModalNarrativeType">-</div>
+                            </div>
+                        </div>
+                        <div class="storyline-info-card">
+                            <div class="info-card-content">
+                                <div class="info-card-label">Classification</div>
+                                <div class="info-card-value" id="storylineModalClassification">-</div>
+                            </div>
+                        </div>
+                        <div class="storyline-info-card">
+                            <div class="info-card-content">
+                                <div class="info-card-label">Decision</div>
+                                <div class="info-card-value" id="storylineModalDecision">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Storyline Section -->
+                    <div class="storyline-section">
+                        <div class="section-header">
+                            <h4 class="section-title">Storyline Summary</h4>
+                        </div>
+                        <div class="section-content">
+                            <p id="storylineModalStoryline" class="storyline-text">Loading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Reason Section -->
+                    <div class="storyline-section">
+                        <div class="section-header">
+                            <h4 class="section-title">Analysis Reason</h4>
+                        </div>
+                        <div class="section-content">
+                            <p id="storylineModalReason" class="storyline-text">Loading...</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
